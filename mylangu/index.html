@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyLangu</title>
+    <link rel="icon" type="image/png" href="favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/theme/monokai.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.js"></script>
+    <script src="block/mylangu.js"></script>
+    
+    <!-- CodeMirror Modları (Dil Desteği) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/php/php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/ruby/ruby.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/swift/swift.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/go/go.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/rust/rust.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/sql/sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/shell/shell.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/perl/perl.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/lua/lua.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/dart/dart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/kotlin/kotlin.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #6c63ff;
+            --secondary-color: #4a44b5;
+            --dark-bg: #121212;
+            --darker-bg: #0a0a0a;
+            --light-text: #e0e0e0;
+            --medium-text: #a0a0a0;
+            --border-color: #333;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --warning-color: #ff9800;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 100%;
+        }
+        
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--darker-bg) 0%, #1a1a2e 100%);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color), #9d4edd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), #9d4edd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 12px;
+        }
+        
+        /* MAIN CONTENT */
+        .main-content {
+            display: flex;
+            flex: 1;
+            width: 100%;
+            height: calc(100vh - 120px);
+            margin: 0;
+            padding: 0;
+            gap: 0;
+        }
+        
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: var(--darker-bg);
+            padding: 20px;
+            border-right: 1px solid var(--border-color);
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .language-selector {
+            margin-bottom: 25px;
+        }
+        
+        .language-selector h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--light-text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .language-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .language-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .language-option:hover {
+            background: rgba(108, 99, 255, 0.1);
+            border-color: var(--primary-color);
+        }
+        
+        .language-option.active {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary-color);
+        }
+        
+        .language-icon {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .language-name {
+            font-size: 0.75rem;
+            text-align: center;
+        }
+        
+        .tools-section {
+            margin-top: 25px;
+        }
+        
+        .tools-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--light-text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tool-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        /* EDITOR SECTION */
+        .editor-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            height: 100%;
+        }
+        
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--darker-bg);
+            overflow: hidden;
+            height: 85%;
+        }
+        
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .editor-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .editor-title i {
+            color: var(--primary-color);
+        }
+        
+        .editor-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .editor-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .CodeMirror {
+            flex: 1;
+            height: 100%;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        /* OUTPUT SECTION */
+        .output-container {
+            background: var(--darker-bg);
+            overflow: hidden;
+            border-top: 1px solid var(--border-color);
+            height: 15%;
+        }
+        
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .output-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .output-title i {
+            color: var(--primary-color);
+        }
+        
+        .output-body {
+            padding: 12px 20px;
+            height: calc(100% - 45px);
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            background: var(--dark-bg);
+            font-size: 14px;
+        }
+        
+        /* BUTTONS */
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--light-text);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-primary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--light-text);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        
+        .btn-success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-success:hover {
+            background: rgba(76, 175, 80, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+        
+        .btn-danger:hover {
+            background: rgba(244, 67, 54, 0.3);
+        }
+        
+        .btn-warning {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ff9800;
+        }
+        
+        .btn-warning:hover {
+            background: rgba(255, 152, 0, 0.3);
+        }
+        
+        /* FOOTER */
+        footer {
+            background: var(--darker-bg);
+            padding: 1rem 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .footer-links a {
+            color: var(--medium-text);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+        
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: var(--darker-bg);
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 1000px;
+            height: 80%;
+            max-height: 90vh;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--light-text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--light-text);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            background: var(--dark-bg);
+            border: 1px solid var(--border-color);
+            color: var(--light-text);
+        }
+        
+        /* PREVIEW MODAL */
+        .preview-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .preview-title {
+            font-size: 1rem;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .preview-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .preview-body {
+            flex: 1;
+            border: none;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            
+            .language-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+            
+            .editor-container {
+                height: 500px;
+            }
+            
+            .output-container {
+                height: 200px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .language-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .editor-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .language-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .btn {
+                padding: 8px 15px;
+                font-size: 0.85rem;
+            }
+            
+            header {
+                padding: 1rem;
+            }
+            
+            footer {
+                padding: 1rem;
+            }
+        }
+        
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--darker-bg);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-code"></i>
+                    <h1>MyLangu</h1>
+                </div>
+                <div class="header-controls">
+                    <button class="btn btn-primary" id="saveBtn"><i class="fas fa-save"></i> Kaydet</button>
+                    <button class="btn btn-primary" id="openBtn"><i class="fas fa-folder-open"></i> Aç</button>
+                    <button class="btn btn-success" id="runBtn"><i class="fas fa-play"></i> Çalıştır</button>
+                    <button class="btn btn-warning" id="previewBtn"><i class="fas fa-eye"></i> Önizleme</button>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="language-selector">
+                    <h3><i class="fas fa-globe"></i> Programlama Dilleri</h3>
+                    <div class="language-grid">
+                        <div class="language-option active" data-lang="javascript">
+                            <div class="language-icon">
+                                <i class="fab fa-js-square" style="color: #f7df1e;"></i>
+                            </div>
+                            <span class="language-name">JavaScript</span>
+                        </div>
+                        <div class="language-option" data-lang="python">
+                            <div class="language-icon">
+                                <i class="fab fa-python" style="color: #3776ab;"></i>
+                            </div>
+                            <span class="language-name">Python</span>
+                        </div>
+                        <div class="language-option" data-lang="java">
+                            <div class="language-icon">
+                                <i class="fab fa-java" style="color: #ed8b00;"></i>
+                            </div>
+                            <span class="language-name">Java</span>
+                        </div>
+                        <div class="language-option" data-lang="cpp">
+                            <div class="language-icon">
+                                <i class="fas fa-copyright" style="color: #00599c;"></i>
+                            </div>
+                            <span class="language-name">C++</span>
+                        </div>
+                        <div class="language-option" data-lang="csharp">
+                            <div class="language-icon">
+                                <i class="fas fa-copyright" style="color: #9b4993;"></i>
+                            </div>
+                            <span class="language-name">C#</span>
+                        </div>
+                        <div class="language-option" data-lang="php">
+                            <div class="language-icon">
+                                <i class="fab fa-php" style="color: #777bb4;"></i>
+                            </div>
+                            <span class="language-name">PHP</span>
+                        </div>
+                        <div class="language-option" data-lang="htmlmixed">
+                            <div class="language-icon">
+                                <i class="fab fa-html5" style="color: #e34f26;"></i>
+                            </div>
+                            <span class="language-name">HTML</span>
+                        </div>
+                        <div class="language-option" data-lang="css">
+                            <div class="language-icon">
+                                <i class="fab fa-css3-alt" style="color: #1572b6;"></i>
+                            </div>
+                            <span class="language-name">CSS</span>
+                        </div>
+                        <div class="language-option" data-lang="sql">
+                            <div class="language-icon">
+                                <i class="fas fa-database" style="color: #336791;"></i>
+                            </div>
+                            <span class="language-name">SQL</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tools-section">
+                    <h3><i class="fas fa-tools"></i> Araçlar</h3>
+                    <div class="tool-buttons">
+                        <button class="btn btn-secondary" id="findReplaceBtn"><i class="fas fa-search"></i> Bul ve Değiştir</button>
+                        <button class="btn btn-secondary" id="formatBtn"><i class="fas fa-indent"></i> Formatla</button>
+                        <button class="btn btn-secondary" id="minifyBtn"><i class="fas fa-compress"></i> Minify</button>
+                        <button class="btn btn-secondary" id="shareBtn"><i class="fas fa-share-alt"></i> Paylaş</button>
+                    </div>
+                </div>
+            </aside>
+            
+            <section class="editor-section">
+                <div class="editor-container">
+                    <div class="editor-header">
+                        <div class="editor-title">
+                            <i class="fas fa-file-code"></i>
+                            <span id="currentFileName">main.js</span>
+                        </div>
+                        <div class="editor-controls">
+                            <button class="btn btn-secondary" id="themeToggle"><i class="fas fa-palette"></i> Tema</button>
+                            <button class="btn btn-secondary" id="undoBtn"><i class="fas fa-undo"></i> Geri Al</button>
+                            <button class="btn btn-secondary" id="redoBtn"><i class="fas fa-redo"></i> İleri Al</button>
+                        </div>
+                    </div>
+                    <div class="editor-body">
+                        <textarea id="codeEditor">// JavaScript kodu buraya yazın
+function merhabaDunya() {
+    console.log("Merhaba Dünya!");
+    return "Merhaba Dünya!";
+}
+
+// Fonksiyonu çalıştır
+merhabaDunya();</textarea>
+                    </div>
+                </div>
+                
+                <div class="output-container">
+                    <div class="output-header">
+                        <div class="output-title">
+                            <i class="fas fa-terminal"></i>
+                            <span>Çıktı</span>
+                        </div>
+                        <div class="editor-controls">
+                            <button class="btn btn-danger" id="clearOutput"><i class="fas fa-trash"></i> Temizle</button>
+                        </div>
+                    </div>
+                    <div class="output-body" id="output">
+                        // Çıktı burada görünecek
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <div class="footer-content">
+                <div class="copyright">
+                    &copy; 2025 MyLangu - Tüm hakları saklıdır.
+                </div>
+                <div class="footer-links">
+                    <a href="#"><i class="fas fa-question-circle"></i> Yardım</a>
+                    <a href="#"><i class="fas fa-bug"></i> Hata Bildir</a>
+                    <a href="#"><i class="fas fa-envelope"></i> İletişim</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODALLAR -->
+    <div class="modal" id="saveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Dosyayı Kaydet</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Dosya Adı</label>
+                    <input type="text" class="form-control" id="fileName" value="main.js">
+                </div>
+                <div class="form-group">
+                    <label>Dosya Türü</label>
+                    <select class="form-control" id="fileType">
+                        <option value="js">JavaScript (.js)</option>
+                        <option value="py">Python (.py)</option>
+                        <option value="java">Java (.java)</option>
+                        <option value="cpp">C++ (.cpp)</option>
+                        <option value="cs">C# (.cs)</option>
+                        <option value="php">PHP (.php)</option>
+                        <option value="html">HTML (.html)</option>
+                        <option value="css">CSS (.css)</option>
+                        <option value="sql">SQL (.sql)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">İptal</button>
+                <button class="btn btn-success" id="confirmSave">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="openModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Dosya Aç</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Dosya Seç</label>
+                    <input type="file" class="form-control" id="fileInput" accept=".js,.py,.java,.cpp,.cs,.php,.html,.css,.sql,.txt">
+                </div>
+                <div class="form-group">
+                    <label>Veya URL'den yükle</label>
+                    <input type="text" class="form-control" id="fileUrl" placeholder="https://example.com/code.js">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">İptal</button>
+                <button class="btn btn-success" id="confirmOpen">Aç</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="findReplaceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Bul ve Değiştir</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Aranacak Metin</label>
+                    <input type="text" class="form-control" id="findText" placeholder="Aranacak kelime...">
+                </div>
+                <div class="form-group">
+                    <label>Yeni Metin</label>
+                    <input type="text" class="form-control" id="replaceText" placeholder="Yeni kelime...">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="caseSensitive"> Büyük/küçük harf duyarlı
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">İptal</button>
+                <button class="btn btn-primary" id="findBtn">Bul</button>
+                <button class="btn btn-success" id="replaceBtn">Değiştir</button>
+                <button class="btn btn-success" id="replaceAllBtn">Tümünü Değiştir</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="shareModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Kodu Paylaş</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Paylaşım Bağlantısı</label>
+                    <input type="text" class="form-control" id="shareLink" readonly>
+                </div>
+                <p style="margin-top: 10px; font-size: 0.9rem; color: var(--medium-text);">
+                    Bu bağlantıyı kopyalayarak kodunuzu paylaşabilirsiniz.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">Kapat</button>
+                <button class="btn btn-success" id="copyLinkBtn">Bağlantıyı Kopyala</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="previewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">HTML Önizleme</div>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="preview-container">
+                    <div class="preview-header">
+                        <div class="preview-title">Önizleme</div>
+                        <div class="preview-actions">
+                            <button class="btn btn-primary" id="refreshPreview"><i class="fas fa-sync-alt"></i> Yenile</button>
+                            <button class="btn btn-success" id="openInNewTab"><i class="fas fa-external-link-alt"></i> Yeni Sekmede Aç</button>
+                        </div>
+                    </div>
+                    <iframe class="preview-body" id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CodeMirror editörünü başlat
+        const editor = CodeMirror.fromTextArea(document.getElementById('codeEditor'), {
+            mode: "javascript",
+            theme: "monokai",
+            lineNumbers: true,
+            indentUnit: 4,
+            smartIndent: true,
+            matchBrackets: true,
+            autoCloseBrackets: true,
+            lineWrapping: true,
+            extraKeys: {
+                "Ctrl-Space": "autocomplete",
+                "Ctrl-/": "toggleComment",
+                "Ctrl-S": function() { openModal('saveModal'); },
+                "Ctrl-O": function() { openModal('openModal'); },
+                "Ctrl-F": function() { openModal('findReplaceModal'); },
+                "Ctrl-R": function() { runCode(); },
+                "Ctrl-P": function() { openPreview(); }
+            }
+        });
+        
+        // Değişkenler
+        const languageOptions = document.querySelectorAll('.language-option');
+        const currentFileName = document.getElementById('currentFileName');
+        const outputElement = document.getElementById('output');
+        let currentLanguage = 'javascript';
+        
+        // Modal işlemleri
+        const modals = document.querySelectorAll('.modal');
+        const closeButtons = document.querySelectorAll('.close-modal');
+        
+        // Modal açma
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+        
+        // Modal kapama
+        closeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                modals.forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            });
+        });
+        
+        // Dil değiştirme
+        languageOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                languageOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                
+                const lang = this.getAttribute('data-lang');
+                changeLanguage(lang);
+            });
+        });
+        
+        // Dil değiştirme fonksiyonu
+        function changeLanguage(lang) {
+            let mode, fileName, sampleCode;
+            currentLanguage = lang;
+            
+            switch(lang) {
+                case 'javascript':
+                    mode = 'javascript';
+                    fileName = 'main.js';
+                    sampleCode = `// JavaScript kodu buraya yazın
+function merhabaDunya() {
+    console.log("Merhaba Dünya!");
+    return "Merhaba Dünya!";
+}
+
+// Fonksiyonu çalıştır
+merhabaDunya();`;
+                    break;
+                    
+                case 'python':
+                    mode = 'python';
+                    fileName = 'main.py';
+                    sampleCode = `# Python kodu buraya yazın
+def merhaba_dunya():
+    print("Merhaba Dünya!")
+    return "Merhaba Dünya!"
+
+# Fonksiyonu çalıştır
+merhaba_dunya()`;
+                    break;
+                    
+                case 'java':
+                    mode = 'text/x-java';
+                    fileName = 'Main.java';
+                    sampleCode = `// Java kodu buraya yazın
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Merhaba Dünya!");
+    }
+}`;
+                    break;
+                    
+                case 'cpp':
+                    mode = 'text/x-c++src';
+                    fileName = 'main.cpp';
+                    sampleCode = `// C++ kodu buraya yazın
+#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Merhaba Dünya!" << endl;
+    return 0;
+}`;
+                    break;
+                    
+                case 'csharp':
+                    mode = 'text/x-csharp';
+                    fileName = 'Program.cs';
+                    sampleCode = `// C# kodu buraya yazın
+using System;
+
+class Program {
+    static void Main() {
+        Console.WriteLine("Merhaba Dünya!");
+    }
+}`;
+                    break;
+                    
+                case 'php':
+                    mode = 'php';
+                    fileName = 'index.php';
+                    sampleCode = `<?php
+// PHP kodu buraya yazın
+function merhabaDunya() {
+    echo "Merhaba Dünya!";
+    return "Merhaba Dünya!";
+}
+
+// Fonksiyonu çalıştır
+merhabaDunya();
+?>`;
+                    break;
+                    
+                case 'htmlmixed':
+                    mode = 'htmlmixed';
+                    fileName = 'index.html';
+                    sampleCode = `<!DOCTYPE html>
+<html>
+<head>
+    <title>Merhaba Dünya</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #6c63ff, #9d4edd);
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        p {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Merhaba Dünya!</h1>
+    <p>HTML önizleme çalışıyor!</p>
+    <script>
+        console.log("HTML önizleme başarılı!");
+    <\/script>
+</body>
+</html>`;
+                    break;
+                    
+                case 'css':
+                    mode = 'css';
+                    fileName = 'style.css';
+                    sampleCode = `/* CSS kodu buraya yazın */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f0f0;
+    color: #333;
+}
+
+h1 {
+    color: #6c63ff;
+}`;
+                    break;
+                    
+                case 'sql':
+                    mode = 'sql';
+                    fileName = 'query.sql';
+                    sampleCode = `-- SQL sorgusu buraya yazın
+SELECT * FROM users WHERE age > 18;`;
+                    break;
+                    
+                default:
+                    mode = 'javascript';
+                    fileName = 'main.js';
+                    sampleCode = `// Kod buraya yazın`;
+            }
+            
+            editor.setOption('mode', mode);
+            editor.setValue(sampleCode);
+            currentFileName.textContent = fileName;
+        }
+        
+        // BUTON FONKSİYONLARI
+        
+        // Kaydet butonu
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            openModal('saveModal');
+        });
+        
+        document.getElementById('confirmSave').addEventListener('click', function() {
+            const fileName = document.getElementById('fileName').value;
+            const fileType = document.getElementById('fileType').value;
+            const code = editor.getValue();
+            
+            // Dosyayı indir
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${fileName}.${fileType}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            outputElement.textContent = `✓ Dosya başarıyla kaydedildi: ${fileName}.${fileType}`;
+            document.getElementById('saveModal').style.display = 'none';
+        });
+        
+        // Aç butonu
+        document.getElementById('openBtn').addEventListener('click', function() {
+            openModal('openModal');
+        });
+        
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    editor.setValue(e.target.result);
+                    outputElement.textContent = `✓ Dosya yüklendi: ${file.name}`;
+                    document.getElementById('openModal').style.display = 'none';
+                };
+                reader.readAsText(file);
+            }
+        });
+        
+        // Çalıştır butonu
+        document.getElementById('runBtn').addEventListener('click', runCode);
+        
+        function runCode() {
+            const code = editor.getValue();
+            outputElement.textContent = "Kod çalıştırılıyor...\n\n";
+            
+            try {
+                if (currentLanguage === 'javascript') {
+                    // JavaScript için eval kullan (dikkatli ol!)
+                    const originalLog = console.log;
+                    let logOutput = "";
+                    
+                    console.log = function(...args) {
+                        logOutput += args.join(' ') + '\n';
+                        originalLog.apply(console, args);
+                    };
+                    
+                    const result = eval(code);
+                    
+                    console.log = originalLog;
+                    
+                    if (logOutput) {
+                        outputElement.textContent += "Çıktı:\n" + logOutput;
+                    }
+                    
+                    if (result !== undefined) {
+                        outputElement.textContent += `\nDönüş Değeri: ${result}`;
+                    }
+                    
+                    outputElement.textContent += "\n✓ Kod başarıyla çalıştırıldı!";
+                } else {
+                    outputElement.textContent += `⚠️ ${currentLanguage} kodu tarayıcıda çalıştırılamaz.\nSadece JavaScript kodu çalıştırılabilir.`;
+                }
+            } catch (error) {
+                outputElement.textContent += `❌ Hata: ${error.message}`;
+            }
+        }
+        
+        // Geri Al ve İleri Al
+        document.getElementById('undoBtn').addEventListener('click', function() {
+            editor.undo();
+        });
+        
+        document.getElementById('redoBtn').addEventListener('click', function() {
+            editor.redo();
+        });
+        
+        // Tema değiştirme
+        let isDarkTheme = true;
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            isDarkTheme = !isDarkTheme;
+            editor.setOption('theme', isDarkTheme ? 'monokai' : 'default');
+            this.innerHTML = isDarkTheme ? 
+                '<i class="fas fa-palette"></i> Tema' : 
+                '<i class="fas fa-palette"></i> Açık Tema';
+        });
+        
+        // Çıktıyı temizle
+        document.getElementById('clearOutput').addEventListener('click', function() {
+            outputElement.textContent = "// Çıktı temizlendi";
+        });
+        
+        // Bul ve Değiştir
+        document.getElementById('findReplaceBtn').addEventListener('click', function() {
+            openModal('findReplaceModal');
+        });
+        
+        document.getElementById('findBtn').addEventListener('click', function() {
+            const findText = document.getElementById('findText').value;
+            if (findText) {
+                const cursor = editor.getSearchCursor(findText);
+                if (cursor.findNext()) {
+                    editor.setSelection(cursor.from(), cursor.to());
+                } else {
+                    outputElement.textContent = `"${findText}" bulunamadı.`;
+                }
+            }
+        });
+        
+        document.getElementById('replaceBtn').addEventListener('click', function() {
+            const findText = document.getElementById('findText').value;
+            const replaceText = document.getElementById('replaceText').value;
+            if (findText && replaceText) {
+                const cursor = editor.getSearchCursor(findText);
+                if (cursor.findNext()) {
+                    cursor.replace(replaceText);
+                    outputElement.textContent = `"${findText}" -> "${replaceText}" değiştirildi.`;
+                } else {
+                    outputElement.textContent = `"${findText}" bulunamadı.`;
+                }
+            }
+        });
+        
+        document.getElementById('replaceAllBtn').addEventListener('click', function() {
+            const findText = document.getElementById('findText').value;
+            const replaceText = document.getElementById('replaceText').value;
+            if (findText && replaceText) {
+                let count = 0;
+                const cursor = editor.getSearchCursor(findText);
+                while (cursor.findNext()) {
+                    cursor.replace(replaceText);
+                    count++;
+                }
+                outputElement.textContent = `${count} adet "${findText}" -> "${replaceText}" değiştirildi.`;
+            }
+        });
+        
+        // Formatla
+        document.getElementById('formatBtn').addEventListener('click', function() {
+            const code = editor.getValue();
+            try {
+                if (currentLanguage === 'javascript') {
+                    // Basit bir formatlama
+                    const formatted = code
+                        .replace(/\{/g, ' {\n')
+                        .replace(/\}/g, '\n}\n')
+                        .replace(/;/g, ';\n')
+                        .replace(/\n\s*\n/g, '\n');
+                    editor.setValue(formatted);
+                    outputElement.textContent = "✓ JavaScript kodu formatlandı!";
+                } else {
+                    outputElement.textContent = "⚠️ Bu dil için formatlama desteklenmiyor.";
+                }
+            } catch (error) {
+                outputElement.textContent = `❌ Formatlama hatası: ${error.message}`;
+            }
+        });
+        
+        // Minify
+        document.getElementById('minifyBtn').addEventListener('click', function() {
+            const code = editor.getValue();
+            try {
+                if (currentLanguage === 'javascript' || currentLanguage === 'css') {
+                    const minified = code
+                        .replace(/\/\/.*$/gm, '') // Yorumları kaldır
+                        .replace(/\/\*[\s\S]*?\*\//g, '') // Blok yorumları kaldır
+                        .replace(/\s+/g, ' ') // Fazla boşlukları kaldır
+                        .replace(/\s*([\{\}\(\)\[\]\.;,:])\s*/g, '$1') // Operatör etrafındaki boşlukları kaldır
+                        .trim();
+                    editor.setValue(minified);
+                    outputElement.textContent = "✓ Kod minify edildi!";
+                } else {
+                    outputElement.textContent = "⚠️ Bu dil için minify desteklenmiyor.";
+                }
+            } catch (error) {
+                outputElement.textContent = `❌ Minify hatası: ${error.message}`;
+            }
+        });
+        
+        // Paylaş
+        document.getElementById('shareBtn').addEventListener('click', function() {
+            openModal('shareModal');
+            const code = editor.getValue();
+            const shareable = btoa(unescape(encodeURIComponent(code)));
+            document.getElementById('shareLink').value = `${window.location.href.split('?')[0]}?code=${shareable}&lang=${currentLanguage}`;
+        });
+        
+        document.getElementById('copyLinkBtn').addEventListener('click', function() {
+            const shareLink = document.getElementById('shareLink');
+            shareLink.select();
+            document.execCommand('copy');
+            outputElement.textContent = "✓ Bağlantı panoya kopyalandı!";
+        });
+        
+        // ÖNİZLEME FONKSİYONLARI
+        
+        // Önizleme butonu
+        document.getElementById('previewBtn').addEventListener('click', openPreview);
+        
+        function openPreview() {
+            if (currentLanguage === 'htmlmixed') {
+                const code = editor.getValue();
+                const previewFrame = document.getElementById('previewFrame');
+                
+                // HTML içeriğini iframe'e yükle
+                previewFrame.srcdoc = code;
+                
+                // Modal'ı aç
+                openModal('previewModal');
+            } else {
+                outputElement.textContent = "⚠️ Önizleme sadece HTML kodları için kullanılabilir.";
+            }
+        }
+        
+        // Önizleme yenileme
+        document.getElementById('refreshPreview').addEventListener('click', function() {
+            const code = editor.getValue();
+            const previewFrame = document.getElementById('previewFrame');
+            previewFrame.srcdoc = code;
+            outputElement.textContent = "✓ Önizleme yenilendi!";
+        });
+        
+        // Yeni sekmede aç
+        document.getElementById('openInNewTab').addEventListener('click', function() {
+            const code = editor.getValue();
+            const newWindow = window.open();
+            newWindow.document.write(code);
+            newWindow.document.close();
+        });
+        
+        // Sayfa yüklendiğinde başlangıç ayarları
+        window.addEventListener('DOMContentLoaded', function() {
+            outputElement.textContent = "// Çıktı burada görünecek\n// Kodu çalıştırmak için 'Çalıştır' butonuna tıklayın";
+            
+            // URL'den kod yükleme
+            const urlParams = new URLSearchParams(window.location.search);
+            const codeParam = urlParams.get('code');
+            const langParam = urlParams.get('lang');
+            
+            if (codeParam && langParam) {
+                try {
+                    const code = decodeURIComponent(escape(atob(codeParam)));
+                    editor.setValue(code);
+                    
+                    // Dil değiştir
+                    const langOption = document.querySelector(`.language-option[data-lang="${langParam}"]`);
+                    if (langOption) {
+                        languageOptions.forEach(opt => opt.classList.remove('active'));
+                        langOption.classList.add('active');
+                        changeLanguage(langParam);
+                    }
+                    
+                    outputElement.textContent = "✓ Paylaşılan kod yüklendi!";
+                } catch (error) {
+                    outputElement.textContent = "❌ Paylaşılan kod yüklenirken hata oluştu.";
+                }
+            }
+        });
+    </script>
+</body>
+</html>
