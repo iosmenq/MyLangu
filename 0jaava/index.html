@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.ico" sizes="180x180">
+
+  <title>0jaava - Web IDE</title>
+
+  <style>
+    :root{
+      --bg:#06080b;
+      --panel:#0b1117;
+      --muted:#9aa6b2;
+      --fg:#e6eef6;
+      --accent:#3b82f6;
+      --card:#07101a;
+      --radius:12px;
+      --btn-bg: rgba(255,255,255,0.04);
+      --btn-border: rgba(255,255,255,0.06);
+    }
+
+    *{box-sizing:border-box;font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+    .app{display:flex;height:100vh;gap:12px;padding:12px}
+
+    .sidebar{
+      width:360px;
+      min-width:300px;
+      background:var(--panel);
+      color:var(--fg);
+      border-radius:var(--radius);
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+    .brand h1{font-size:14px;margin:0;font-weight:600}
+    .hint{font-size:12px;color:var(--muted)}
+
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      background:var(--btn-bg);border:1px solid var(--btn-border);padding:8px 10px;border-radius:10px;color:var(--fg);
+      cursor:pointer;font-size:13px;
+    }
+    .btn.primary{background:var(--accent);color:#021025;border:none;box-shadow:0 6px 18px rgba(59,130,246,0.12)}
+
+    .files{flex:1;overflow:auto;padding:6px;border-radius:8px;display:flex;flex-direction:column;gap:8px}
+
+    .file{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:12px 14px;
+      border-radius:10px;
+      background: rgba(255,255,255,0.01);
+      border:1px solid rgba(255,255,255,0.02);
+      min-height:48px;
+      overflow:hidden;
+    }
+
+    .file .meta{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex:1 1 auto;
+      min-width:0;
+      overflow:visible;
+      max-width: 55%;
+    }
+    .file .ext{
+      font-size:11px;
+      padding:6px 8px;
+      border-radius:8px;
+      background:rgba(255,255,255,0.02);
+      color:var(--muted);
+      flex:0 0 auto;
+      white-space:nowrap;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .file .name{
+      font-size:13px;
+      color:var(--fg);
+      overflow:visible;
+      text-overflow:clip;
+      white-space:nowrap;
+      flex:1 1 auto;
+      min-width:0;
+      padding-right:4px;
+    }
+
+    .file .actions{
+      display:flex;
+      gap:6px;
+      align-items:center;
+      justify-content:flex-end;
+      flex:0 0 180px;
+      min-width:180px;
+      box-sizing:border-box;
+      white-space:nowrap;
+    }
+
+    .small{
+      padding:6px 8px;
+      border-radius:8px;
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.03);
+      color:var(--muted);
+      font-size:11px;
+      cursor:pointer;
+      flex:0 0 auto;
+      white-space:nowrap;
+      min-width: 55px;
+      text-align: center;
+    }
+    .small:hover{
+      color:var(--fg);
+      border-color:rgba(59,130,246,0.18);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .file-empty{
+      padding:12px;
+      border-radius:8px;
+      background:rgba(255,255,255,0.01);
+      text-align:center;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .panel{flex:1;display:flex;flex-direction:column;gap:10px}
+    .tabs{display:flex;align-items:center;gap:8px;padding:6px;background:transparent;border-radius:10px;flex-wrap:wrap}
+    .tab{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;border:1px solid rgba(255,255,255,0.02)}
+    .tab.active{background:rgba(255,255,255,0.02);color:var(--fg);border:1px solid rgba(255,255,255,0.04)}
+    .tab .close{opacity:0.7;cursor:pointer;padding:4px;border-radius:6px}
+    .tab .close:hover{background:rgba(255,255,255,0.02)}
+
+    .editor-wrap{flex:1;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.02)}
+    #editor{height:100%;width:100%;min-height:420px}
+
+    .bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;color:var(--muted);font-size:13px}
+    .downloadBtn{width:48px;height:36px;border-radius:25%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:white;border:none;cursor:pointer;font-weight:700;font-size:16px;box-shadow:0 8px 22px rgba(59,130,246,0.15)}
+    .downloadSmall{width:36px;height:32px;border-radius:25%;display:inline-flex;align-items:center;justify-content:center;background:var(--btn-bg);color:var(--fg);border:1px solid var(--btn-border);cursor:pointer}
+    .downloadSmall:hover{background:rgba(255,255,255,0.02)}
+
+    @media (max-width:1100px){
+      .sidebar{width:320px;min-width:280px}
+      .file .actions{flex:0 0 160px;min-width:160px}
+      .small{min-width: 50px; font-size:10px; padding:5px 6px;}
+    }
+    @media (max-width:920px){
+      .sidebar{display:none}.app{padding:8px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" aria-label="mini-ide">
+    <aside class="sidebar" role="complementary">
+      <div class="brand">
+        <h1>Web IDE</h1>
+      </div>
+
+      <div class="controls">
+        <button id="btnNew" class="btn primary" title="New file">New</button>
+        <button id="btnUpload" class="btn" title="Upload a local file">Upload</button>
+        <button id="btnRename" class="btn" title="Rename selected file">Rename</button>
+        <button id="btnComment" class="btn" title="Toggle/insert comment (Ctrl+/ also works)">Comment</button>
+        <button id="btnClear" class="btn" title="Clear all files and storage">Clear</button>
+      </div>
+
+      <div class="files" id="fileList" role="list"></div>
+
+      <div class="hint">Shortcut: <strong>Ctrl/Cmd + S</strong> to save</div>
+    </aside>
+
+    <main class="panel" role="main">
+      <div class="tabs" id="tabs"></div>
+
+      <div class="editor-wrap" id="editorWrap">
+        <div id="editor"></div>
+      </div>
+
+      <div class="bar">
+        <div class="meta-info">
+          <div id="status" class="muted">Files: 0</div>
+          <div id="currentLang" class="muted">Language: -</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button id="btnDownload" class="downloadBtn" title="Download active file">↓</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.40.0/min/vs/loader.js"></script>
+
+  <script>
+  (function(){
+    const LS_KEY = 'mini_web_ide_v1_en';
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    function uid(prefix='f'){return prefix + Math.random().toString(36).slice(2,9);}
+    function debounce(fn, wait=300){let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), wait); };}
+
+    const extToLang = {
+      'js':'javascript','ts':'typescript','jsx':'typescript','tsx':'typescript',
+      'java':'java','py':'python','html':'html','css':'css','json':'json',
+      'c':'c','cpp':'cpp','cs':'csharp','php':'php','rb':'ruby','go':'go','rs':'rust','swift':'swift','txt':'plaintext'
+    };
+
+    const defaultFiles = [
+      {id:uid('f'), name:'Main.java', ext:'java', content:
+`public class Main {
+  public static void main(String[] args) {
+    System.out.println("Hello, Mini Web IDE!");
+  }
+}`, lang:'java'}
+    ];
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        if(!raw) return {files: defaultFiles, open: [defaultFiles[0].id], active: defaultFiles[0].id};
+        const obj = JSON.parse(raw);
+        if(!obj.files || !Array.isArray(obj.files)) obj.files = defaultFiles;
+        if(!obj.open || !Array.isArray(obj.open)) obj.open = [obj.files[0]?.id || defaultFiles[0].id];
+        if(!obj.active) obj.active = obj.open[0];
+        return obj;
+      }catch(e){ console.error(e); return {files: defaultFiles, open:[defaultFiles[0].id], active: defaultFiles[0].id}; }
+    }
+    function saveState(state){ localStorage.setItem(LS_KEY, JSON.stringify(state)); updateStatus(state); }
+
+    const el = {
+      fileList: document.getElementById('fileList'),
+      tabs: document.getElementById('tabs'),
+      btnNew: document.getElementById('btnNew'),
+      btnUpload: document.getElementById('btnUpload'),
+      btnRename: document.getElementById('btnRename'),
+      btnComment: document.getElementById('btnComment'),
+      btnClear: document.getElementById('btnClear'),
+      status: document.getElementById('status'),
+      currentLang: document.getElementById('currentLang'),
+      btnDownload: document.getElementById('btnDownload'),
+      editorWrap: document.getElementById('editorWrap'),
+    };
+
+    let state = loadState();
+    let monacoEditor = null;
+    let models = {};
+
+    require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.40.0/min/vs' }});
+    require(['vs/editor/editor.main'], function() {
+      for(const f of state.files){
+        const lang = extToLang[f.ext] || 'plaintext';
+        const model = monaco.editor.createModel(f.content, lang, monaco.Uri.parse('inmemory://model/' + f.id + '.' + f.ext));
+        models[f.id] = model;
+      }
+
+      monacoEditor = monaco.editor.create(document.getElementById('editor'), {
+        model: models[state.active] || null,
+        theme: 'vs-dark',
+        automaticLayout: true,
+        minimap: { enabled: false },
+        fontSize: 13,
+        wordWrap: 'off',
+        scrollBeyondLastLine: false,
+        roundedSelection: true,
+        tabSize: 2,
+        renderWhitespace: "boundary",
+        lineNumbers: "on",
+        glyphMargin: false
+      });
+
+      registerCompletionProviders();
+
+      monacoEditor.onDidChangeModelContent(debounce(()=>{
+        const model = monacoEditor.getModel(); if(!model) return;
+        const info = findFileByModelUri(model.uri.toString()); if(!info) return;
+        const file = state.files.find(x=>x.id===info.id); if(!file) return;
+        file.content = model.getValue();
+        saveState(state);
+      }, 300));
+
+      monacoEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KEY_S, function(){
+        const model = monacoEditor.getModel(); if(!model) return;
+        const info = findFileByModelUri(model.uri.toString()); if(!info) return;
+        const file = state.files.find(x=>x.id===info.id); if(!file) return;
+        file.content = model.getValue(); saveState(state); flashStatus('Saved ✓');
+      });
+
+      el.btnComment.onclick = () => {
+        toggleCommentForActiveFile();
+      };
+
+      el.btnRename.onclick = () => {
+        if(!state.active){ alert('No active file to rename'); return; }
+        renameFilePrompt(state.active);
+      };
+
+      renderAll();
+    });
+
+    function findFileByModelUri(uri){
+      for(const f of state.files){
+        const model = models[f.id];
+        if(model && model.uri && model.uri.toString() === uri) return {id: f.id, file: f};
+      }
+      return null;
+    }
+
+    function renderAll(){
+      renderFileList();
+      renderTabs();
+      switchTo(state.active);
+      updateStatus(state);
+    }
+
+    function renderFileList(){
+      el.fileList.innerHTML = '';
+      if(!state.files || state.files.length===0){
+        el.fileList.innerHTML = `<div class="file-empty">No files yet. Click "New" to start.</div>`;
+        return;
+      }
+      for(const f of state.files){
+        const div = document.createElement('div');
+        div.className = 'file';
+        div.innerHTML = `<div class="meta">
+                           <div class="ext">${escapeHtml(f.ext)}</div>
+                           <div class="name" title="${escapeHtml(f.name)}">
+                             ${escapeHtml(f.name.length > 5 ? f.name.substring(0,5) + '...' : f.name)}
+                           </div>
+                         </div>
+                         <div class="actions">
+                           <button class="small" data-open="${f.id}" title="Open">Open</button>
+                           <button class="small" data-rename="${f.id}" title="Rename">Rename</button>
+                           <button class="small" data-del="${f.id}" title="Delete">Delete</button>
+                         </div>`;
+        el.fileList.appendChild(div);
+      }
+
+      $$('[data-open]').forEach(btn=> btn.onclick = ()=> openFile(btn.getAttribute('data-open')));
+      $$('[data-del]').forEach(btn=> btn.onclick = ()=> {
+        const id = btn.getAttribute('data-del');
+        if(!confirm('Delete this file? This cannot be undone.')) return;
+        deleteFile(id);
+      });
+      $$('[data-rename]').forEach(btn=> btn.onclick = ()=> {
+        const id = btn.getAttribute('data-rename');
+        renameFilePrompt(id);
+      });
+    }
+
+    function renderTabs(){
+      el.tabs.innerHTML = '';
+      const openTabs = state.open || [];
+      if(!openTabs || openTabs.length===0){
+        el.tabs.innerHTML = `<div class="tab" style="color:var(--muted)">No open files</div>`;
+        return;
+      }
+      for(const id of openTabs){
+        const f = state.files.find(x=>x.id===id); if(!f) continue;
+        const tab = document.createElement('div');
+        tab.className = 'tab' + (state.active===id ? ' active' : '');
+        tab.innerHTML = `<div style="display:flex;gap:8px;align-items:center">
+                           <div style="font-weight:600;font-size:13px">${escapeHtml(f.name)}</div>
+                           <div style="font-size:11px;color:var(--muted)">${escapeHtml(f.ext)}</div>
+                         </div>
+                         <div style="display:flex;align-items:center;gap:8px">
+                           <button class="downloadSmall" data-dl="${f.id}" title="Download">↓</button>
+                           <span class="close" data-close="${f.id}">✕</span>
+                         </div>`;
+        tab.onclick = (e)=>{
+          if(e.target && (e.target.getAttribute('data-close') || e.target.getAttribute('data-dl') || e.target.closest('button'))) return;
+          switchTo(id);
+        };
+        el.tabs.appendChild(tab);
+      }
+      $$('[data-close]').forEach(c=>{
+        c.onclick = (ev)=>{
+          ev.stopPropagation();
+          const id = c.getAttribute('data-close');
+          closeTab(id);
+        }
+      });
+      $$('[data-dl]').forEach(d=>{
+        d.onclick = (ev)=>{
+          ev.stopPropagation();
+          const id = d.getAttribute('data-dl');
+          const f = state.files.find(x=>x.id===id);
+          if(f) downloadFile(f);
+        }
+      });
+    }
+
+    function openFile(id){
+      if(!state.open.includes(id)) state.open.push(id);
+      state.active = id;
+      saveState(state);
+      renderAll();
+    }
+    function switchTo(id){
+      const file = state.files.find(x=>x.id===id);
+      if(!file) return;
+      if(!models[id]){
+        const lang = extToLang[file.ext] || 'plaintext';
+        models[id] = monaco.editor.createModel(file.content || '', lang, monaco.Uri.parse('inmemory://model/' + file.id + '.' + file.ext));
+      }
+      monacoEditor.setModel(models[id]);
+      state.active = id;
+      saveState(state);
+      renderTabs();
+      el.currentLang.textContent = 'Language: ' + (extToLang[file.ext] || 'plaintext');
+    }
+    function closeTab(id){
+      const idx = state.open.indexOf(id);
+      if(idx>-1) state.open.splice(idx,1);
+      if(state.active === id){
+        state.active = state.open[idx-1] || state.open[0] || null;
+      }
+      saveState(state);
+      renderAll();
+    }
+    function deleteFile(id){
+      const idx = state.files.findIndex(x=>x.id===id);
+      if(idx===-1) return;
+      if(models[id]){ try{ models[id].dispose(); }catch(e){} delete models[id]; }
+      state.files.splice(idx,1);
+      state.open = state.open.filter(x=>x!==id);
+      if(state.active===id) state.active = state.open[0] || (state.files[0]?.id) || null;
+      saveState(state);
+      renderAll();
+    }
+
+    function createFile(name, content=''){
+      name = name || ('file' + (state.files.length+1) + '.txt');
+      let ext = 'txt';
+      const m = name.match(/\.([^.]+)$/);
+      if(m) ext = m[1];
+      const id = uid('f'); const lang = extToLang[ext] || 'plaintext';
+      const f = {id, name, ext, content, lang};
+      state.files.push(f);
+      state.open.push(id);
+      state.active = id;
+      models[id] = monaco.editor.createModel(content, lang, monaco.Uri.parse('inmemory://model/' + id + '.' + ext));
+      saveState(state);
+      renderAll();
+      return f;
+    }
+
+    function downloadFile(file){
+      const a = document.createElement('a');
+      const blob = new Blob([file.content || ''], {type:'text/plain;charset=utf-8'});
+      a.href = URL.createObjectURL(blob);
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }
+
+    function renameFilePrompt(id){
+      const f = state.files.find(x=>x.id===id); if(!f) return;
+      const newName = prompt('New file name (include extension):', f.name);
+      if(!newName) return;
+      const cleaned = newName.trim();
+      if(cleaned.length===0){ alert('Invalid name'); return; }
+      const newExtMatch = cleaned.match(/\.([^.]+)$/);
+      const newExt = newExtMatch ? newExtMatch[1] : f.ext;
+      f.name = cleaned; f.ext = newExt; f.lang = extToLang[newExt] || 'plaintext';
+      if(models[id]){
+        try{ monaco.editor.setModelLanguage(models[id], f.lang); }catch(e){ console.warn('setModelLanguage err', e); }
+      }
+      saveState(state);
+      renderAll();
+    }
+
+    el.btnNew.onclick = ()=> {
+      const name = prompt('New file name (e.g. Program.java or script.js):','untitled.js'); if(!name) return;
+      createFile(name, '');
+    };
+    el.btnClear.onclick = ()=> {
+      if(!confirm('Clear all files and local storage?')) return;
+      Object.keys(models).forEach(k=>{ try{ models[k].dispose(); }catch(e){} });
+      models = {}; state = {files:[], open:[], active: null};
+      localStorage.removeItem(LS_KEY);
+      createFile('untitled.js','');
+    };
+    el.btnUpload.onclick = ()=>{
+      const input = document.createElement('input'); input.type='file';
+      input.onchange = (e)=>{ const f = e.target.files[0]; if(!f) return; const reader = new FileReader();
+        reader.onload = ()=> { createFile(f.name, reader.result); };
+        reader.readAsText(f);
+      };
+      input.click();
+    };
+    el.btnDownload.onclick = ()=> {
+      const active = state.files.find(x=>x.id===state.active); if(active) downloadFile(active);
+    };
+
+    function escapeHtml(s){ return (s+'').replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function updateStatus(state){ el.status.textContent = `Files: ${state.files.length} • Open: ${state.open.length || 0}`; }
+    function flashStatus(msg, timeout=1400){ const prev = el.status.textContent; el.status.textContent = msg; setTimeout(()=> el.status.textContent = prev, timeout); }
+
+    function registerCompletionProviders(){
+      const suggestions = {
+        javascript: ['const','let','var','console.log','continue','constructor','class','catch','case','componentDidMount','import','export','function','async','await','if','else','for','while','return'],
+        typescript: ['const','let','interface','type','readonly','implements','constructor','import','export','namespace','enum','function','async','await'],
+        java: ['public','private','protected','class','interface','static','void','System.out.println','System.err.println','String','new','if','else','for','while','import','package','return'],
+        python: ['def','class','import','from','print','self','return','async','await','if','elif','else','for','while'],
+        csharp: ['using','namespace','class','public','private','static','void','Console.WriteLine','int','string','return']
+      };
+
+      const letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_.$'.split('');
+
+      Object.keys(suggestions).forEach(lang=>{
+        try{
+          monaco.languages.registerCompletionItemProvider(lang, {
+            triggerCharacters: letters,
+            provideCompletionItems: function(model, position) {
+              const wordInfo = model.getWordUntilPosition(position);
+              const prefix = (wordInfo && wordInfo.word) ? wordInfo.word.toLowerCase() : '';
+              const range = {
+                startLineNumber: position.lineNumber,
+                endLineNumber: position.lineNumber,
+                startColumn: wordInfo.startColumn,
+                endColumn: wordInfo.endColumn
+              };
+              const list = suggestions[lang]
+                .filter(s => {
+                  if(!prefix) return true;
+                  return s.toLowerCase().startsWith(prefix);
+                })
+                .map(s => ({
+                  label: s,
+                  kind: monaco.languages.CompletionItemKind.Function,
+                  insertText: s,
+                  range
+                }));
+              return { suggestions: list };
+            }
+          });
+        }catch(e){}
+      });
+
+      monaco.languages.registerCompletionItemProvider('*', {
+        triggerCharacters: letters,
+        provideCompletionItems: function(model, position) {
+          const wordInfo = model.getWordUntilPosition(position);
+          const prefix = (wordInfo && wordInfo.word) ? wordInfo.word.toLowerCase() : '';
+          const range = {
+            startLineNumber: position.lineNumber,
+            endLineNumber: position.lineNumber,
+            startColumn: wordInfo.startColumn,
+            endColumn: wordInfo.endColumn
+          };
+          const all = [].concat(...Object.values(suggestions));
+          const list = all.filter(s => {
+            if(!prefix) return false;
+            return s.toLowerCase().startsWith(prefix);
+          }).map(s=>({label:s, kind: monaco.languages.CompletionItemKind.Keyword, insertText:s, range}));
+          return { suggestions: list };
+        }
+      });
+    }
+
+    function toggleCommentForActiveFile(){
+      if(!monacoEditor) return;
+      const model = monacoEditor.getModel();
+      if(!model) return;
+      const info = findFileByModelUri(model.uri.toString());
+      if(!info) return;
+      const file = state.files.find(x=>x.id===info.id);
+      if(!file) return;
+
+      const ext = (file.ext || '').toLowerCase();
+      const htmlLike = ['html','htm','xml','xhtml','svg'];
+
+      if(htmlLike.includes(ext)){
+        const sel = monacoEditor.getSelection();
+        const selectedText = monacoEditor.getModel().getValueInRange(sel);
+        if(selectedText && selectedText.length>0){
+          monacoEditor.executeEdits("commentWrap", [{
+            range: sel,
+            text: `<!-- ${selectedText} -->`,
+            forceMoveMarkers: true
+          }]);
+        } else {
+          const insertPos = sel.getStartPosition();
+          const insertRange = new monaco.Range(insertPos.lineNumber, insertPos.column, insertPos.lineNumber, insertPos.column);
+          const commentText = '<!--  -->';
+          monacoEditor.executeEdits("commentInsert", [{
+            range: insertRange,
+            text: commentText,
+            forceMoveMarkers: true
+          }]);
+          monacoEditor.setSelection(new monaco.Range(insertPos.lineNumber, insertPos.column + 5, insertPos.lineNumber, insertPos.column + 5));
+          monacoEditor.focus();
+        }
+        return;
+      }
+
+      const action = monacoEditor.getAction('editor.action.commentLine');
+      if(action && typeof action.run === 'function'){
+        action.run();
+        return;
+      }
+
+      const sel2 = monacoEditor.getSelection();
+      const startLine = sel2.startLineNumber;
+      monacoEditor.executeEdits("fallbackComment", [{
+        range: new monaco.Range(startLine,1,startLine,1),
+        text: "// ",
+        forceMoveMarkers: true
+      }]);
+    }
+
+    if(!state.files || state.files.length===0){
+      state.files = defaultFiles;
+      state.open = [defaultFiles[0].id];
+      state.active = defaultFiles[0].id;
+      saveState(state);
+    }
+
+    window.addEventListener('keydown', (e)=>{
+      if((e.ctrlKey||e.metaKey) && e.key==='s'){
+        e.preventDefault();
+        const model = monacoEditor && monacoEditor.getModel(); if(!model) return;
+        const info = findFileByModelUri(model.uri.toString()); if(!info) return;
+        const file = state.files.find(x=>x.id===info.id); if(!file) return;
+        file.content = model.getValue(); saveState(state); flashStatus('Saved ✓');
+      }
+    });
+
+    window.__mini_ide = { state, createFile, deleteFile, downloadFile, renameFilePrompt, toggleCommentForActiveFile };
+
+  })();
+  </script>
+</body>
+</html>
+
+<!-- Coded By Egemen (C) 2025 -->
